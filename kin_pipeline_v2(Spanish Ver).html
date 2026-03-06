@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Proyecto KIN — Guía de Métodos de Investigación</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#faf8f3;font-family:'DM Sans','Segoe UI',sans-serif;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  .fade-up{animation:fadeUp 0.35s ease both;}
+  .opt{background:white;border:1.5px solid #e5e0d6;border-radius:12px;padding:16px 20px;text-align:left;width:100%;cursor:pointer;display:flex;align-items:flex-start;gap:14px;transition:border-color 0.15s,box-shadow 0.15s,transform 0.12s;font-family:inherit;}
+  .opt:hover{box-shadow:0 4px 18px rgba(0,0,0,0.1);transform:translateY(-2px);}
+  .res{background:white;border:1px solid #e5e0d6;border-radius:10px;padding:18px 20px;transition:box-shadow 0.15s;}
+  .res:hover{box-shadow:0 4px 14px rgba(0,0,0,0.08);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const R = {
+  1:  { name: "Measuring Community-Engaged Research Contexts, Processes & Outcomes", stage: "Active Study", desc: "Mapping review identifying tools to evaluate community engagement processes and outcomes." },
+  2:  { name: "Construct Validation of the Research Engagement Survey Tool (REST)", stage: "Active Study", desc: "Psychometric validation of a tool for measuring research engagement in CBPR." },
+  3:  { name: "A Realist Evaluation of CBPR: Partnership Synergy & Trust Building", stage: "Active Study", desc: "How partnership synergy and trust create ripple effects in CBPR settings." },
+  4:  { name: "An Overview of Appreciative Inquiry in Evaluation", stage: "Active Study", desc: "Strength-based, participatory approach to evaluating CBPR programs." },
+  5:  { name: "Evaluating CBPR to Improve Community-Partnered Science", stage: "Active Study", desc: "Framework for jointly evaluating CBPR processes and health outcomes." },
+  6:  { name: "Participatory Evaluation: Ripple Effects Mapping (Case Example)", stage: "Writing Up", desc: "Case example applying ripple effects mapping in a community program evaluation." },
+  7:  { name: "CDC Program Evaluation Framework", stage: "Active Study", desc: "Stepwise public health evaluation framework for iterative community testing.", link: "https://www.cdc.gov/evaluation/php/evaluation-framework/index.html" },
+  8:  { name: "Toward a Cultural Competence Measure for Social Work", stage: "Active Study", desc: "Scale development for measuring cultural competence with specific populations." },
+  9:  { name: "Cultural Competence Self-Assessment Checklist", stage: "Active Study", desc: "Checklist tool for self-assessing cultural competence in community practice." },
+  10: { name: "Measures of Cultural Competence: Examining Hidden Assumptions", stage: "Early Exploration", desc: "Critical review questioning hidden assumptions in cultural competence measurement." },
+  11: { name: "Measuring CBPR Partnerships: Initial Development of an Assessment Instrument", stage: "Active Study", desc: "Instrument for assessing quality of community-academic CBPR partnerships." },
+  13: { name: "SD County Census Data", stage: "Early Exploration", desc: "U.S. Census QuickFacts demographic data for San Diego County.", link: "https://www.census.gov/quickfacts/fact/table/sandiegocountycalifornia" },
+  14: { name: "SD County Demographics (HHSA)", stage: "Early Exploration", desc: "SD County HHSA statistics and demographics portal.", link: "https://www.sandiegocounty.gov/hhsa/statistics_demographics.html" },
+  15: { name: "San Diego's Racial Equity Gap: How We Got Here", stage: "Early Exploration", desc: "Historical context of systemic racism and its role in SD health disparities.", link: "https://workforce.org/news/san-diegos-racial-equity-gap-how-we-got-here/" },
+  16: { name: "SD County Population & Demographics - RWJF", stage: "Early Exploration", desc: "RWJF sentinel community data highlighting health disparities in SD County." },
+  17: { name: "The Indians of San Diego County", stage: "Early Exploration", desc: "Overview of Native American demographics and history in San Diego County.", link: "https://www.kumeyaay.com/the-indians-of-san-diego-county.html" },
+  18: { name: "Community Health Statistics Unit (SD County)", stage: "Early Exploration", desc: "SD County public health statistics and surveillance data portal.", link: "https://www.sandiegocounty.gov/hhsa/programs/phs/community_health_statistics/" },
+  19: { name: "Identifying Health Disparities to Achieve Health Equity in SD County", stage: "Early Exploration", desc: "Race/ethnicity-focused health disparities data for San Diego County." },
+  20: { name: "California Healthy Places Index", stage: "Early Exploration", desc: "Place-based index mapping social determinants of health across California.", link: "https://map.healthyplacesindex.org" },
+  21: { name: "CDC Social Vulnerability Index", stage: "Early Exploration", desc: "National index measuring community vulnerability to health hazards by geography.", link: "https://www.atsdr.cdc.gov/place-health/php/svi/index.html" },
+  23: { name: "Evaluating Strategies for Reducing Health Disparities by Addressing SDOH", stage: "Early Exploration", desc: "Evidence review supporting SDOH-focused strategies to reduce health disparities." },
+  24: { name: "Hunger Free San Diego Maps & Data Tables", stage: "Early Exploration", desc: "Local data on populations experiencing food insecurity in SD County.", link: "https://www.sandiegohungercoalition.org/maps-tables" },
+  25: { name: "USDA - Measuring Access to Food", stage: "Early Exploration", desc: "National portal measuring food access by geography and income.", link: "https://gisportal.ers.usda.gov" },
+  26: { name: "San Diego County Food Vision 2030", stage: "Early Exploration", desc: "SD County strategic plan addressing food access disparities.", link: "https://sdfoodvision2030.org" },
+  27: { name: "San Diego Agricultural Planning Program", stage: "Early Exploration", desc: "Context on water and land access barriers to urban agriculture in SD.", link: "https://www.rcdsandiego.org/san-diego-agricultural-planning-program" },
+  28: { name: "California EPA Environmental Justice Program", stage: "Early Exploration", desc: "Policy context on disproportionate environmental vulnerability in CA.", link: "https://calepa.ca.gov/envjustice/" },
+  29: { name: "Fatal Invention: How Science, Politics & Big Business Re-create Race", stage: "Early Exploration", desc: "Critical text on race as a socially constructed category in science and policy." },
+  31: { name: "Advancing a Conceptual Model of EBP Implementation in Public Service", stage: "Early Exploration", desc: "Conceptual foundation for the EPIS framework in public service settings." },
+  32: { name: "VEDMAP Framework", stage: "Early Exploration", desc: "Value- and evidence-based decision making framework for food justice priority-setting." },
+  33: { name: "Periodic Reflections: A Method of Guided Discussions", stage: "Active Study", desc: "Documentation method using guided discussions to capture implementation phenomena." },
+  34: { name: "Food Insecurity Is Associated with Chronic Disease (NHANES)", stage: "Early Exploration", desc: "Epidemiological evidence linking food insecurity to chronic disease." },
+  35: { name: "A Human Rights Approach to Food and Nutrition Insecurity", stage: "Early Exploration", desc: "Frames nutrition insecurity as a human rights issue tied to chronic disease." },
+  36: { name: "Food Insecurity in the U.S.: Race/Ethnicity and Nativity", stage: "Early Exploration", desc: "Population-level data on racial and ethnic disparities in food insecurity.", link: "https://link.springer.com/article/10.1007/s12571-017-0733-8" },
+  37: { name: "Food Insecurity Among Immigrants: A Scoping Review", stage: "Early Exploration", desc: "Scoping review of food insecurity among immigrant populations.", link: "https://link.springer.com/article/10.1007/s12134-018-0613-x" },
+  38: { name: "U.S. Food Insecurity and Population Trends: Adults with Disabilities", stage: "Early Exploration", desc: "Food insecurity data and trends focused on adults with disabilities." },
+  39: { name: "The Value and Challenges of Participatory Research", stage: "Early Exploration", desc: "Annual Review article on the importance and tensions in CBPR practice.", link: "https://www.annualreviews.org/content/journals/10.1146/annurev.publhealth.29.091307.083824" },
+  41: { name: "Community-Based Participatory Research: Assessing the Evidence", stage: "Early Exploration", desc: "Systematic review of the CBPR evidence base.", link: "https://www.ncbi.nlm.nih.gov/books/NBK37280/" },
+  42: { name: "Enhancing Capacity of Community-Academic Partnerships (CBPR Academy)", stage: "Active Study", desc: "Results from a CBPR partnership academy focused on health equity capacity.", link: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7785320/" },
+  43: { name: "Strategies for Academic and Clinician Engagement in CBPR", stage: "Active Study", desc: "JAMA article on strategies for engaging academics and clinicians in CBPR.", link: "https://jamanetwork.com/journals/jama/article-abstract/205218" },
+  44: { name: "The Sum of Us", stage: "Early Exploration", desc: "Heather McGhee's book on multiracial coalition building for equity." },
+  45: { name: "Severity of Household Food Insecurity & Mental Disorders in Children", stage: "Early Exploration", desc: "Evidence linking food insecurity severity to mental health disorders in U.S. youth." },
+  46: { name: "The Intergenerational Circumstances of Household Food Insecurity", stage: "Early Exploration", desc: "Evidence linking food insecurity to intergenerational adversity." },
+  47: { name: "Food Insecurity SD County (Data Portal)", stage: "Early Exploration", desc: "Local SD County data on food insecurity among immigrants and persons with disabilities.", link: "https://data.sandiegocounty.gov/stories/s/Food-Insecurity/yb2f-i443/" },
+  48: { name: "The Roots of Structural Racism Project", stage: "Early Exploration", desc: "Tool for identifying structural racism and health disparities in U.S. communities.", link: "https://belonging.berkeley.edu/roots-structural-racism" },
+  49: { name: "HUD Promise Zones", stage: "Early Exploration", desc: "Federal tool for identifying high-poverty areas across the U.S.", link: "https://www.hud.gov/program_offices/field_policy_mgt/fieldpolicymgtpz" },
+  50: { name: "Why We Need a Small Data Paradigm", stage: "Early Exploration", desc: "Argument for prioritizing small, community-specific data over large population datasets." },
+  51: { name: "Overview and Examples of Dissemination and Implementation Research", stage: "Early Exploration", desc: "Introduction to D&I science and its value alongside community-driven research." },
+  52: { name: "Understanding and Applying the RE-AIM Framework", stage: "Active Study", desc: "Practical resources for applying RE-AIM in implementation planning and evaluation." },
+  53: { name: "Implementation Science: What Is It and Why Should I Care?", stage: "Early Exploration", desc: "Foundational overview of implementation science for those new to the field." },
+  54: { name: "Last Mile Research: A Conceptual Map", stage: "Early Exploration", desc: "Conceptual framework for last mile research combating health disparities." },
+  55: { name: "Overcoming the Challenge of the Last Mile", stage: "Early Exploration", desc: "Strategies for reaching hardest-to-reach populations in health research." },
+  56: { name: "2020 Dietary Guidelines Advisory Committee Report", stage: "Early Exploration", desc: "Evidence base for dietary guidelines; critiqued for underrepresenting minorities.", link: "https://www.dietaryguidelines.gov/2020-advisory-committee-report" },
+  57: { name: "Clearing Hurdles: Implementing Mental Health EBPs in Under-resourced Schools", stage: "Early Exploration", desc: "Evidence that EBPs from well-resourced settings may not transfer to under-resourced ones." },
+  58: { name: "Aid on the Edge of Chaos", stage: "Early Exploration", desc: "Critiques EBP as a colonizing force that crowds out local community solutions." },
+  59: { name: "Precision Health: The Role of Social and Behavioral Sciences", stage: "Early Exploration", desc: "Framework for integrating social/behavioral sciences into precision health design." },
+  60: { name: "Black Emancipatory Action Research", stage: "Active Study", desc: "Integrates structural racialisation theory into ethnographic and PAR methods." },
+  61: { name: "Youth Participatory Action Research (YPAR) 2.0", stage: "Active Study", desc: "How technology and digital organizing enabled food justice work in East Oakland." },
+  62: { name: "The Role of CBOs in Improving Chronic Care for Safety-Net Populations", stage: "Early Exploration", desc: "Evidence on how CBOs can improve chronic care delivery." },
+  63: { name: "Participatory Action Research Approaches and Methods", stage: "Active Study", desc: "Comprehensive edited volume on PAR approaches, methods, and applications.", link: "https://www.taylorfrancis.com/books/edit/10.4324/9780203933671" },
+  64: { name: "Design Justice: Community-Led Practices to Build the Worlds We Need", stage: "Early Exploration", desc: "Framework for justice-centered, community-led design practices.", link: "https://library.oapen.org/handle/20.500.12657/43542" },
+  65: { name: "After Universal Design: The Disability Design Revolution", stage: "Early Exploration", desc: "Rethinking design for disability inclusion and community agency." },
+  66: { name: "Resilience for All: Striving for Equity Through Community-Driven Design", stage: "Early Exploration", desc: "Community-driven design approaches oriented toward resilience and equity." },
+  67: { name: "Running PDSA Cycles", stage: "Active Study", desc: "Practical guide to running Plan-Do-Study-Act quality improvement cycles." },
+  68: { name: "Foundation and History of the PDSA Cycle", stage: "Active Study", desc: "Historical and theoretical foundations of the PDSA improvement model." },
+  69: { name: "Explaining Michigan: Ex Post Theory of a QI Program", stage: "Writing Up", desc: "Retrospective theory-building for a large-scale quality improvement program." },
+  70: { name: "Basics of Quality Improvement in Health Care", stage: "Early Exploration", desc: "Introductory overview of QI concepts and methods in healthcare settings." },
+  71: { name: "The Dynamic Sustainability Framework", stage: "Active Study", desc: "Addresses how to sustain programs and practices amid ongoing change." },
+  72: { name: "Rapid, Responsive, Relevant (R3) Research", stage: "Active Study", desc: "Call for a rapid learning health research enterprise suited to community settings." },
+  73: { name: "EPIS Framework: Exploration, Preparation, Implementation, Sustainment", stage: "Active Study", desc: "Core EPIS framework for planning and guiding community-centered implementation." },
+  74: { name: "Agile Science: Creating Useful Products for Behavior Change", stage: "Active Study", desc: "Applying agile development principles to behavior change research." },
+  75: { name: "The Digital Therapeutics Real-World Evidence Framework", stage: "Active Study", desc: "Agile framework for digital health design, development, testing, and monitoring." },
+  76: { name: "Toward Usable Evidence: Knowledge Accumulation in HCI Health Research", stage: "Active Study", desc: "Agile approaches for optimizing knowledge accumulation in health behavior HCI." },
+  77: { name: "Methodology of the Oppressed", stage: "Early Exploration", desc: "Chela Sandoval's decolonial methodology framework for social movement research.", link: "https://www.upress.umn.edu/9780816627370" },
+  78: { name: "Sarvodaya", stage: "Early Exploration", desc: "Community transformation methods from the Sarvodaya Shramadana Movement.", link: "https://www.sarvodaya.org" },
+  79: { name: "Birthing the Symbiotic Age", stage: "Early Exploration", desc: "Sarvodaya-inspired framework for community transformation." },
+  80: { name: "Systems Thinking for Social Change", stage: "Early Exploration", desc: "How systems thinking frameworks can enable large-scale social transformation.", link: "https://www.chelseagreen.com/product/systems-thinking-for-social-change" },
+  81: { name: "Systems Science for Liberation", stage: "Early Exploration", desc: "Applying systems science toward equity, liberation, and structural change." },
+  82: { name: "Collective Impact 3.0: An Evolving Framework for Community Change", stage: "Active Study", desc: "Updated collective impact framework for multi-sector community change.", link: "https://collectiveimpactforum.org/resource/collective-impact-3-0" },
+  83: { name: "Integrating Systems Science and CBPR to Achieve Health Equity", stage: "Active Study", desc: "How systems science and CBPR can be integrated for community health equity." },
+  84: { name: "Advancing the Science of Community-Level Interventions", stage: "Active Study", desc: "Methods and principles for designing community-level interventions." },
+  85: { name: "Factors That Facilitate Addressing SDOH Throughout CBPR Processes", stage: "Active Study", desc: "Facilitators of SDOH-focused work embedded in CBPR processes." },
+  86: { name: "Evaluating Community Engagement in Research: Quantitative Measure Development", stage: "Active Study", desc: "Development of quantitative measures for community engagement evaluation." },
+  87: { name: "Community Priority Index: Utility, Applicability and Validation for CBPR", stage: "Active Study", desc: "Priority-setting and evaluation instrument validated for CBPR contexts." },
+  88: { name: "A Clash of Values: CBPR and Evidence-Based Evaluation", stage: "Early Exploration", desc: "Critique of tensions between participatory values and results-focused EBP evaluation." },
+  89: { name: "Aligning Community-Engaged Research to Context", stage: "Active Study", desc: "Framework for contextualizing CBPR approaches to specific community settings." },
+  90: { name: "Innovative Methods for Observing and Changing Complex Health Behaviors", stage: "Active Study", desc: "Four propositions for methods to observe and change complex health behaviors." },
+  91: { name: "Engaged Pedagogy: Reflections from a Barriologist", stage: "Early Exploration", desc: "Research philosophy arguing for doing research with communities, not to them." },
+  92: { name: "Effects of SPICE Trial: Spices & Herbs for Sodium Reduction", stage: "Writing Up", desc: "CBPR clinical trial using behavioral intervention to reduce sodium intake." },
+  93: { name: "Community-Based Participatory Approach to Diet After Migration: Hawaash Study", stage: "Writing Up", desc: "CBPR study examining dietary factors following migration from Africa." },
+  94: { name: "Core Functions and Forms Paradigm Throughout EPIS", stage: "Active Study", desc: "Applying function fidelity principles within EPIS-guided EBP implementation." },
+  95: { name: "A Framework for Addressing Dynamic Food Consumption Processes", stage: "Active Study", desc: "Community co-designed framework for understanding food consumption dynamics." },
+  97: { name: "What Explains Community Coalition Effectiveness? A Literature Review", stage: "Writing Up", desc: "Review of factors driving coalition effectiveness; used with ripple effects mapping.", link: "https://pubmed.ncbi.nlm.nih.gov/16530624/" },
+  98: { name: "Ethical Considerations in Quality Improvement: Key Questions & Practical Guide", stage: "Active Study", desc: "Guide on navigating ethics in QI and the human-subjects research gray area." },
+  99: { name: "Communities in Action: Pathways to Health Equity", stage: "Early Exploration", desc: "NAM report defining health equity and pathways for achieving it.", link: "https://www.ncbi.nlm.nih.gov/books/NBK425848/" },
+  100:{ name: "The Social Determinants of Health: Causes of the Causes", stage: "Early Exploration", desc: "Foundational evidence on upstream social determinants and downstream health impacts." },
+  101:{ name: "Projecting the Chronic Disease Burden Among U.S. Adults", stage: "Early Exploration", desc: "Multi-state model projecting future chronic disease burden in the U.S." },
+  102:{ name: "Addressing Health and Health-Care Disparities: Role of a Diverse Workforce", stage: "Early Exploration", desc: "Evidence on how workforce diversity contributes to reducing health disparities." },
+  105:{ name: "Lived Experience: A Constant Companion for the Social Work Relationship", stage: "Early Exploration", desc: "How lived experience shapes social work relationships and community research." },
+  108:{ name: "Annotated Bibliography on Structural Racism in the U.S. Food System", stage: "Early Exploration", desc: "Curated resources on structural racism, food systems, and food equity.", link: "https://www.canr.msu.edu/resources/structural_racism_in_us_food_system" },
+  110:{ name: "A Field Guide to Ripple Effects Mapping", stage: "Active Study", desc: "Practical guide to planning and conducting ripple effects mapping.", link: "https://conservancy.umn.edu/items/6b190dd2-d66d-4c04-b76e-4b5d8a3784e8" },
+  113:{ name: "Translational Science (Resource Folder)", stage: "Writing Up", desc: "Strategies and resources for dissemination in community-driven research contexts." },
+  114:{ name: "Interview Guide for Urban Growers (Photovoice Project)", stage: "Active Study", desc: "Concrete photovoice example with interview guides for urban food justice research." },
+  115:{ name: "Community-Engaged Research Catalogue (UC Davis CTSC)", stage: "Active Study", desc: "Catalogue of toolkits and resources for conducting community-engaged research.", link: "https://health.ucdavis.edu/ctsc/area/investigator-resources/community-engaged-research-catalogue" },
+  116:{ name: "Reverse Translation Hypothesis", stage: "Early Exploration", desc: "Paradigm for translating insights from community practice back into research design." },
+  118:{ name: "The Tyranny of Experts (Easterly)", stage: "Early Exploration", desc: "Critiques EBP as a colonizing force crowding out local community assets.", link: "https://www.hbgacademic.com/titles/william-easterly/the-tyranny-of-experts" },
+};
+
+const ROUTES = {
+  "qual.comm.participatory":  [114,110,6,63,60,61,4,86,87],
+  "qual.comm.cbpr_par":       [39,41,42,43,84,85,89,63,60,61,88,115],
+  "qual.comm.codesign":       [64,65,66,91,83,80,81,50,116],
+  "qual.comm.decolonial":     [77,78,79,58,118,91,29,44,105],
+  "qual.noncomm.observing":   [90,59,50,80,81,116],
+  "qual.noncomm.design":      [64,65,66,59,80,81],
+  "qual.noncomm.systems":     [80,81,83,95,50,116],
+  "exp.comm.behavioral":      [92,93,61,95,74,72,84,85,42],
+  "exp.comm.agile":           [74,72,75,76,33,82,84,115],
+  "exp.comm.piloting":        [73,94,52,31,32,82,71,57],
+  "exp.noncomm.clinical":     [92,90,59,74,75,76,56],
+  "exp.noncomm.digital":      [75,76,74,72,90,59],
+  "exp.noncomm.pdsa":         [67,68,69,70,98,52,33],
+  "obs.comm.local_demo":      [13,14,16,17,18,19,20,21,49,48,15],
+  "obs.comm.food":            [24,47,25,26,27,34,35,36,37,38,45,46,108],
+  "obs.comm.disparities":     [19,23,99,100,102,54,55,15,48,28],
+  "obs.comm.sdoh":            [20,21,23,100,49,99,62],
+  "obs.noncomm.national":     [101,102,100,99,54,55,23],
+  "obs.noncomm.nutrition":    [56,34,35,36,37,38,45,46,95],
+  "obs.noncomm.chronic":      [101,34,45,46,102,100,54],
+  "eval.comm.partnership":    [1,2,3,11,86,87,5,42,89],
+  "eval.comm.engagement":     [86,87,5,1,7,110,6,97,4],
+  "eval.comm.ripple":         [110,6,97,4,7,86],
+  "eval.comm.cultural":       [8,9,10,86,87,7,5],
+  "eval.noncomm.outcomes":    [7,52,69,70,97,6,110,113],
+  "eval.noncomm.qi":          [67,68,69,70,98,33,52,7],
+  "eval.noncomm.sustainability":[71,52,82,113,57,94,73],
+};
+
+const stageScore = (stage, q1) => (({
+  starting:  {"Early Exploration":2,"Active Study":1,"Writing Up":0},
+  designing: {"Early Exploration":2,"Active Study":2,"Writing Up":0},
+  running:   {"Early Exploration":0,"Active Study":2,"Writing Up":1},
+  wrapping:  {"Early Exploration":0,"Active Study":1,"Writing Up":2},
+}[q1]||{})[stage]??0);
+
+function getResources(routeKey, q1) {
+  const ids = ROUTES[routeKey]||[];
+  return ids.map(id=>({id,...R[id]})).filter(r=>r.name)
+    .sort((a,b)=>{ const d=stageScore(b.stage,q1)-stageScore(a.stage,q1); return d!==0?d:ids.indexOf(a.id)-ids.indexOf(b.id); });
+}
+
+const METHODS = [
+  {id:"qual", icon:"🔍", label:"Cualitativo",    color:"#0f4c81", light:"#eff6ff", mid:"#bfdbfe", accent:"#3b82f6", desc:"Entrevistas, etnografía, IAP, fotovoice, experiencia vivida, codiseño"},
+  {id:"exp",  icon:"🧪", label:"Experimental",   color:"#5b2b8a", light:"#f5f3ff", mid:"#ddd6fe", accent:"#8b5cf6", desc:"Intervenciones, ensayos, pruebas ágiles, ciclos PDSA, cambio de conducta"},
+  {id:"obs",  icon:"📊", label:"Observacional",  color:"#14532d", light:"#f0fdf4", mid:"#bbf7d0", accent:"#22c55e", desc:"Datos epidemiológicos, demografía, vigilancia, revisiones de alcance"},
+  {id:"eval", icon:"📋", label:"Evaluación",     color:"#7c2d12", light:"#fff7ed", mid:"#fed7aa", accent:"#f97316", desc:"Evaluación de programas, marcos de implementación, MC, medición de resultados"},
+];
+
+const Q4_OPTIONS = {
+  "qual.comm":{text:"¿Qué tipo de trabajo cualitativo comunitario estás haciendo?",options:[
+    {id:"qual.comm.participatory",icon:"📸",label:"Métodos participativos",desc:"Fotovoice, mapeo de efectos dominó, recolección participativa de datos"},
+    {id:"qual.comm.cbpr_par",     icon:"🔬",label:"Diseño de investigación CBPR / IAP",desc:"Investigación participativa basada en la comunidad y métodos de investigación-acción"},
+    {id:"qual.comm.codesign",     icon:"✏️", label:"Codiseño con la comunidad",desc:"Construir herramientas, espacios o programas junto con miembros de la comunidad"},
+    {id:"qual.comm.decolonial",   icon:"🔓",label:"Enfoques decoloniales o emancipatorios",desc:"Métodos que centran la agencia comunitaria y cuestionan la investigación extractiva"},
+  ]},
+  "qual.noncomm":{text:"¿Cuál es el enfoque de tu investigación cualitativa?",options:[
+    {id:"qual.noncomm.observing",icon:"👁️", label:"Observar y documentar conductas",desc:"Observación naturalista, documentación conductual, conductas de salud complejas"},
+    {id:"qual.noncomm.design",   icon:"🏛️", label:"Investigación basada en diseño o centrada en el ser humano",desc:"Diseño participativo, diseño universal, diseño centrado en la equidad"},
+    {id:"qual.noncomm.systems",  icon:"🕸️", label:"Enfoques de ciencias de sistemas",desc:"Pensamiento sistémico, complejidad, bucles de retroalimentación para el cambio social"},
+  ]},
+  "exp.comm":{text:"¿Qué tipo de experimento o ensayo comunitario estás haciendo?",options:[
+    {id:"exp.comm.behavioral",icon:"🥗",label:"Intervención conductual o nutricional",desc:"Poner a prueba un programa de cambio de conducta en un entorno comunitario"},
+    {id:"exp.comm.agile",     icon:"⚙️", label:"Prueba ágil o iterativa del programa",desc:"Ciclos rápidos de prueba y mejora con participantes de la comunidad"},
+    {id:"exp.comm.piloting",  icon:"🚀",label:"Pilotear un modelo de implementación",desc:"Probar cómo funciona una PBE o un marco en una comunidad específica"},
+  ]},
+  "exp.noncomm":{text:"¿Qué tipo de diseño experimental tienes?",options:[
+    {id:"exp.noncomm.clinical",icon:"💊",label:"Ensayo clínico o conductual",desc:"Ensayos controlados que prueban una intervención en un entorno clínico o de laboratorio"},
+    {id:"exp.noncomm.digital", icon:"💻",label:"Salud digital o pruebas de HCI",desc:"Prueba de terapias digitales, aplicaciones o intervenciones basadas en tecnología"},
+    {id:"exp.noncomm.pdsa",    icon:"🔄",label:"Ciclos de mejora de la calidad (PDSA)",desc:"Ciclos iterativos planificar-hacer-estudiar-actuar para mejorar un proceso o programa"},
+  ]},
+  "obs.comm":{text:"¿Qué estás observando o midiendo en tu comunidad?",options:[
+    {id:"obs.comm.local_demo", icon:"📍",label:"Datos demográficos y de salud locales del Condado de SD",desc:"Datos de población, índices de vulnerabilidad y estadísticas comunitarias para San Diego"},
+    {id:"obs.comm.food",       icon:"🌽",label:"Inseguridad alimentaria y acceso a alimentos",desc:"Datos locales y nacionales sobre acceso a alimentos, desiertos alimentarios y justicia alimentaria"},
+    {id:"obs.comm.disparities",icon:"⚖️", label:"Disparidades de salud en tu población",desc:"Datos y marcos sobre disparidades de salud raciales, étnicas y socioeconómicas"},
+    {id:"obs.comm.sdoh",       icon:"🏘️", label:"Determinantes sociales de la salud (DSS)",desc:"Factores estructurales como vivienda, ingresos y medio ambiente que afectan la salud"},
+  ]},
+  "obs.noncomm":{text:"¿Qué población o resultado estás estudiando?",options:[
+    {id:"obs.noncomm.national",  icon:"📊",label:"Evidencia epidemiológica nacional",desc:"Estudios de población a gran escala, datos nacionales de vigilancia y proyecciones"},
+    {id:"obs.noncomm.nutrition", icon:"🥗",label:"Datos sobre nutrición y conducta alimentaria",desc:"Ingesta de alimentos, guías alimentarias y evidencia sobre el estado nutricional"},
+    {id:"obs.noncomm.chronic",   icon:"💉",label:"Datos sobre la carga de enfermedades crónicas",desc:"Proyecciones y evidencia sobre enfermedades crónicas en la población estadounidense"},
+  ]},
+  "eval.comm":{text:"¿Qué estás evaluando en tu trabajo comunitario?",options:[
+    {id:"eval.comm.partnership",icon:"🤝",label:"Calidad de la alianza comunitaria",desc:"Instrumentos para evaluar alianzas CBPR, sinergia y confianza"},
+    {id:"eval.comm.engagement", icon:"📏",label:"Resultados de participación comunitaria",desc:"Medir qué tan bien participa la comunidad en la investigación"},
+    {id:"eval.comm.ripple",     icon:"🌊",label:"Efectos dominó e impacto de coalición",desc:"Evaluar el cambio comunitario amplio y la efectividad de las coaliciones"},
+    {id:"eval.comm.cultural",   icon:"🌍",label:"Competencia cultural de tu equipo o programa",desc:"Herramientas para autoevaluar y medir la competencia cultural"},
+  ]},
+  "eval.noncomm":{text:"¿Qué estás evaluando?",options:[
+    {id:"eval.noncomm.outcomes",      icon:"✅",label:"Resultados y efectividad del programa",desc:"Si el programa logró sus efectos de salud o conductuales previstos"},
+    {id:"eval.noncomm.qi",            icon:"🔄",label:"Mejora de la calidad (MC)",desc:"Métodos iterativos de MC, incluidos ciclos PDSA, para mejorar un proceso"},
+    {id:"eval.noncomm.sustainability",icon:"🌱",label:"Fidelidad de implementación y sostenibilidad",desc:"Si un programa se está implementando según lo previsto y puede sostenerse"},
+  ]},
+};
+
+const STAGE_STYLE = {
+  "Exploración inicial": {bg:"#f0fdf4",color:"#15803d",dot:"#4ade80"},
+  "Estudio activo":      {bg:"#fefce8",color:"#a16207",dot:"#facc15"},
+  "Redacción final":     {bg:"#fef2f2",color:"#b91c1c",dot:"#f87171"},
+};
+
+const STAGE_ES = {
+  "Early Exploration": "Exploración inicial",
+  "Active Study":      "Estudio activo",
+  "Writing Up":        "Redacción final",
+};
+
+function StagePill({stage}) {
+  const label=STAGE_ES[stage]||stage;
+  const s=STAGE_STYLE[label]||{bg:"#f1f5f9",color:"#475569",dot:"#94a3b8"};
+  return <span style={{display:"inline-flex",alignItems:"center",gap:5,background:s.bg,color:s.color,borderRadius:20,padding:"3px 10px",fontSize:11,fontWeight:600}}>
+    <span style={{width:6,height:6,borderRadius:"50%",background:s.dot,flexShrink:0}}/>
+    {label}
+  </span>;
+}
+
+const STEP_LABELS=["Etapa del proyecto","Metodología","¿Con comunidad?","Necesidad específica"];
+
+function ProgressBar({step,totalSteps,color}) {
+  return <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:32,flexWrap:"wrap"}}>
+    {STEP_LABELS.slice(0,totalSteps).map((label,i)=>{
+      const done=i<step-1, current=i===step-1;
+      return <div key={label} style={{display:"flex",alignItems:"center",gap:6,flex:current?2:1,minWidth:0}}>
+        <div style={{width:24,height:24,borderRadius:"50%",flexShrink:0,background:done?color:current?color:"#e5e7eb",color:done||current?"white":"#9ca3af",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,opacity:done?0.6:1}}>
+          {done?"✓":i+1}
+        </div>
+        <span style={{fontSize:11,color:current?color:done?"#9ca3af":"#d1d5db",fontWeight:current?600:400,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</span>
+        {i<totalSteps-1&&<div style={{flex:1,height:1,background:done?color:"#e5e7eb",opacity:done?0.5:1,minWidth:8}}/>}
+      </div>;
+    })}
+  </div>;
+}
+
+function App() {
+  const [answers,setAnswers]=useState({});
+  const [step,setStep]=useState(1);
+  const [showAll,setShowAll]=useState(false);
+  const [animKey,setAnimKey]=useState(0);
+
+  const method=METHODS.find(m=>m.id===answers.q2);
+  const accent=method?.accent||"#6b7280";
+  const light=method?.light||"#f9fafb";
+  const methodColor=method?.color||"#374151";
+  const commKey=answers.q3==="no"?"noncomm":"comm";
+  const q4key=answers.q2?`${answers.q2}.${commKey}`:null;
+  const q4config=Q4_OPTIONS[q4key]||null;
+  const routeKey=answers.q4||null;
+  const allResources=useMemo(()=>routeKey?getResources(routeKey,answers.q1):[],[routeKey,answers.q1]);
+  const displayed=showAll?allResources:allResources.slice(0,5);
+
+  const goConsultant=(newAnswers,stuckAt)=>{setAnswers({...newAnswers,stuckAt});setAnimKey(k=>k+1);setStep(6);setShowAll(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const go=(newAnswers,nextStep)=>{setAnswers(newAnswers);setAnimKey(k=>k+1);setStep(nextStep);setShowAll(false);window.scrollTo({top:0,behavior:"smooth"});};
+  const restart=()=>{setAnswers({});setStep(1);setShowAll(false);setAnimKey(k=>k+1);window.scrollTo({top:0,behavior:"smooth"});};
+
+  const summaryParts=[
+    {starting:"Recién empezando",designing:"Definiendo mi pregunta",running:"En proceso activo",wrapping:"En etapa final"}[answers.q1],
+    method?.label,
+    {yes:"Con alianza comunitaria",want_to:"Con alianza comunitaria",no:"Sin comunidad"}[answers.q3],
+  ].filter(Boolean);
+
+  const stuckLabels={
+    q1:"en qué etapa está tu proyecto",
+    q2:"qué tipo de investigación estás haciendo",
+    q3:"qué tan involucrada está la comunidad en tu trabajo",
+    q4:"la necesidad o el método específico que buscas",
+  };
+
+  const NotSureBtn=({qKey,newAnswers})=>(
+    <button className="opt fade-up" style={{animationDelay:"0.28s",borderStyle:"dashed",borderColor:"#d1d5db",background:"#fafafa",marginTop:4}} onClick={()=>goConsultant(newAnswers,qKey)}>
+      <span style={{fontSize:24,flexShrink:0,marginTop:1}}>🤷</span>
+      <div>
+        <div style={{fontWeight:600,fontSize:15,color:"#6b7280",marginBottom:3}}>No estoy seguro/a</div>
+        <div style={{fontSize:13,color:"#9ca3af",lineHeight:1.5}}>No tengo certeza — me gustaría hablar con alguien que pueda ayudarme a orientarme</div>
+      </div>
+    </button>
+  );
+
+  return (
+    <div style={{minHeight:"100vh",background:"#faf8f3"}}>
+      <div style={{background:"#0f172a",borderBottom:`3px solid ${step===6?"#c47d1e":accent}`,transition:"border-color 0.4s",position:"sticky",top:0,zIndex:100}}>
+        <div style={{maxWidth:720,margin:"0 auto",padding:"0 24px",display:"flex",alignItems:"center",justifyContent:"space-between",height:54}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#94a3b8",letterSpacing:"0.12em",textTransform:"uppercase"}}>Proyecto KIN</span>
+            <span style={{color:"#334155"}}>·</span>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#64748b"}}>Guía de Métodos de Investigación</span>
+          </div>
+          {step>1&&<button onClick={restart} style={{background:"transparent",border:"1px solid #334155",borderRadius:6,color:"#94a3b8",fontSize:12,fontFamily:"inherit",padding:"5px 14px",cursor:"pointer"}}>↩ Volver al inicio</button>}
+        </div>
+      </div>
+
+      <div style={{maxWidth:720,margin:"0 auto",padding:"40px 24px 80px"}}>
+
+        {step===1&&<div key={`q1-${animKey}`} className="fade-up">
+          <ProgressBar step={1} totalSteps={4} color="#6b7280"/>
+          <div style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#c47d1e",letterSpacing:"0.1em",marginBottom:12}}>PASO 1 DE 4</div>
+          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:600,color:"#1a1a1a",lineHeight:1.35,marginBottom:8}}>¿En qué momento de tu proyecto te encuentras ahora?</h2>
+          <p style={{color:"#6b7280",fontSize:14,marginBottom:28,lineHeight:1.6}}>Esto determina qué recursos aparecerán primero en tus resultados.</p>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {[
+              {id:"starting", icon:"🌱",label:"Recién empezando",        desc:"Tengo un tema o idea, pero todavía no tengo una pregunta de investigación clara"},
+              {id:"designing",icon:"🔍",label:"Definiendo mi pregunta",  desc:"Tengo una pregunta de investigación y estoy elaborando el diseño de mi estudio"},
+              {id:"running",  icon:"⚙️", label:"En proceso activo",       desc:"Estoy en el campo y necesito métodos o herramientas específicas ahora"},
+              {id:"wrapping", icon:"📝",label:"En etapa final",           desc:"Mi estudio está terminando — necesito evaluar resultados o redactar conclusiones"},
+            ].map((o,i)=>(
+              <button key={o.id} className="opt fade-up" style={{animationDelay:`${i*0.06}s`}} onClick={()=>go({q1:o.id},2)}>
+                <span style={{fontSize:24,flexShrink:0,marginTop:1}}>{o.icon}</span>
+                <div><div style={{fontWeight:600,fontSize:15,color:"#1a1a1a",marginBottom:3}}>{o.label}</div><div style={{fontSize:13,color:"#6b7280",lineHeight:1.5}}>{o.desc}</div></div>
+              </button>
+            ))}
+            <NotSureBtn qKey="q1" newAnswers={{}}/>
+          </div>
+        </div>}
+
+        {step===2&&<div key={`q2-${animKey}`} className="fade-up">
+          <ProgressBar step={2} totalSteps={4} color="#6b7280"/>
+          <div style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#c47d1e",letterSpacing:"0.1em",marginBottom:12}}>PASO 2 DE 4</div>
+          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:600,color:"#1a1a1a",lineHeight:1.35,marginBottom:8}}>¿Qué tipo de investigación estás realizando?</h2>
+          <p style={{color:"#6b7280",fontSize:14,marginBottom:28,lineHeight:1.6}}>Elige la que mejor se adapte a tu diseño de estudio — no a tu tema.</p>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+            {METHODS.map((m,i)=>(
+              <button key={m.id} className="opt fade-up" style={{animationDelay:`${i*0.07}s`,flexDirection:"column",alignItems:"flex-start"}} onClick={()=>go({...answers,q2:m.id},3)}>
+                <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+                  <span style={{fontSize:28}}>{m.icon}</span>
+                  <span style={{fontWeight:700,fontSize:16,color:m.color}}>{m.label}</span>
+                </div>
+                <div style={{fontSize:12,color:"#6b7280",lineHeight:1.5}}>{m.desc}</div>
+              </button>
+            ))}
+          </div>
+          <div style={{marginTop:12}}>
+            <NotSureBtn qKey="q2" newAnswers={answers}/>
+          </div>
+        </div>}
+
+        {step===3&&<div key={`q3-${animKey}`} className="fade-up">
+          <ProgressBar step={3} totalSteps={4} color={accent}/>
+          {method&&<div style={{display:"inline-flex",alignItems:"center",gap:8,background:light,border:`1px solid ${method.mid}`,borderRadius:20,padding:"5px 14px",marginBottom:16}}>
+            <span>{method.icon}</span>
+            <span style={{fontSize:12,fontWeight:600,color:methodColor}}>{method.label}</span>
+          </div>}
+          <div style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#c47d1e",letterSpacing:"0.1em",marginBottom:12}}>PASO 3 DE 4</div>
+          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:600,color:"#1a1a1a",lineHeight:1.35,marginBottom:8}}>¿Tu trabajo implica una alianza con una comunidad?</h2>
+          <p style={{color:"#6b7280",fontSize:14,marginBottom:28,lineHeight:1.6}}>Esto determina qué métodos específicos son más relevantes para ti.</p>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {[
+              {id:"yes",    icon:"🤝",label:"Sí",                       desc:"Trabajo directamente con una organización o grupo comunitario"},
+              {id:"want_to",icon:"🌐",label:"Quisiera que así fuera",   desc:"La participación comunitaria no está incorporada aún, pero me gustaría que lo estuviera"},
+              {id:"no",     icon:"🎓",label:"No para este proyecto",    desc:"Este es un estudio más tradicional de tipo académico o clínico"},
+            ].map((o,i)=>(
+              <button key={o.id} className="opt fade-up" style={{animationDelay:`${i*0.07}s`}} onClick={()=>go({...answers,q3:o.id},4)}>
+                <span style={{fontSize:24,flexShrink:0,marginTop:1}}>{o.icon}</span>
+                <div><div style={{fontWeight:600,fontSize:15,color:"#1a1a1a",marginBottom:3}}>{o.label}</div><div style={{fontSize:13,color:"#6b7280",lineHeight:1.5}}>{o.desc}</div></div>
+              </button>
+            ))}
+            <NotSureBtn qKey="q3" newAnswers={answers}/>
+          </div>
+        </div>}
+
+        {step===4&&q4config&&<div key={`q4-${animKey}`} className="fade-up">
+          <ProgressBar step={4} totalSteps={4} color={accent}/>
+          {method&&<div style={{display:"inline-flex",alignItems:"center",gap:8,background:light,border:`1px solid ${method.mid}`,borderRadius:20,padding:"5px 14px",marginBottom:16}}>
+            <span>{method.icon}</span>
+            <span style={{fontSize:12,fontWeight:600,color:methodColor}}>{method.label}</span>
+            <span style={{color:method.mid}}>·</span>
+            <span style={{fontSize:12,color:methodColor}}>{commKey==="comm"?"Con alianza comunitaria":"Sin comunidad"}</span>
+          </div>}
+          <div style={{fontFamily:"'DM Mono',monospace",fontSize:11,color:"#c47d1e",letterSpacing:"0.1em",marginBottom:12}}>PASO 4 DE 4</div>
+          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:600,color:"#1a1a1a",lineHeight:1.35,marginBottom:8}}>{q4config.text}</h2>
+          <p style={{color:"#6b7280",fontSize:14,marginBottom:28,lineHeight:1.6}}>Ya casi terminas — esto te lleva a los recursos más relevantes para ti.</p>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {q4config.options.map((o,i)=>(
+              <button key={o.id} className="opt fade-up" style={{animationDelay:`${i*0.07}s`}} onClick={()=>go({...answers,q4:o.id},5)}>
+                <span style={{fontSize:24,flexShrink:0,marginTop:1}}>{o.icon}</span>
+                <div><div style={{fontWeight:600,fontSize:15,color:"#1a1a1a",marginBottom:3}}>{o.label}</div><div style={{fontSize:13,color:"#6b7280",lineHeight:1.5}}>{o.desc}</div></div>
+              </button>
+            ))}
+            <NotSureBtn qKey="q4" newAnswers={answers}/>
+          </div>
+        </div>}
+
+        {step===5&&<div key={`res-${animKey}`} className="fade-up">
+          <div style={{background:"#0f172a",borderRadius:12,padding:"18px 22px",marginBottom:28,display:"flex",flexWrap:"wrap",gap:8,alignItems:"center"}}>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#64748b",letterSpacing:"0.1em",marginRight:4}}>TU RECORRIDO</span>
+            {summaryParts.map((p,i)=>(
+              <span key={i} style={{background:"#1e293b",color:"#e2e8f0",borderRadius:20,padding:"4px 12px",fontSize:12,fontWeight:500}}>{p}</span>
+            ))}
+          </div>
+
+          {method&&<div style={{display:"inline-flex",alignItems:"center",gap:10,background:light,border:`1.5px solid ${method.mid}`,borderRadius:10,padding:"10px 16px",marginBottom:20}}>
+            <span style={{fontSize:24}}>{method.icon}</span>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:methodColor}}>{method.label}</div>
+              <div style={{fontSize:11,color:"#6b7280"}}>{method.desc}</div>
+            </div>
+          </div>}
+
+          <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:6,flexWrap:"wrap",gap:8}}>
+            <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:600,color:"#1a1a1a"}}>Recursos Recomendados</h2>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:12,color:"#9ca3af"}}>{allResources.length} coincidencias</span>
+          </div>
+          <p style={{color:"#6b7280",fontSize:13,marginBottom:24,lineHeight:1.6}}>Ordenados por relevancia según la etapa de tu proyecto. Los recursos con <span style={{color:accent,fontWeight:600}}>Abrir ↗</span> te llevan directamente a la fuente.</p>
+
+          <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
+            {displayed.map((r,i)=>(
+              <div key={r.id} className="res fade-up" style={{borderLeft:`4px solid ${accent}`,animationDelay:`${i*0.05}s`}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
+                  <div style={{flex:1,minWidth:200}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:7,flexWrap:"wrap"}}>
+                      <StagePill stage={r.stage}/>
+                      <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#d1d5db"}}>#{r.id}</span>
+                    </div>
+                    <div style={{fontWeight:600,fontSize:14,color:"#111827",lineHeight:1.5,marginBottom:5}}>{r.name}</div>
+                    <div style={{fontSize:13,color:"#6b7280",lineHeight:1.6}}>{r.desc}</div>
+                  </div>
+                  {r.link&&<a href={r.link} target="_blank" rel="noreferrer" style={{flexShrink:0,background:light,color:methodColor,border:`1px solid ${method?.mid||"#e5e0d6"}`,borderRadius:8,padding:"6px 14px",fontSize:12,fontWeight:600,textDecoration:"none",whiteSpace:"nowrap"}}>Abrir ↗</a>}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {allResources.length>5&&<button onClick={()=>setShowAll(s=>!s)} style={{display:"block",width:"100%",background:showAll?"#f9fafb":"white",border:"1.5px dashed #d1d5db",borderRadius:10,padding:"14px",fontSize:13,fontWeight:500,color:"#6b7280",fontFamily:"inherit",cursor:"pointer",marginBottom:32}}>
+            {showAll?`▲ Mostrar solo los 5 primeros`:`▼ Ver los ${allResources.length} recursos encontrados`}
+          </button>}
+
+          <div style={{borderTop:"1px solid #e5e0d6",paddingTop:24,textAlign:"center"}}>
+            <p style={{color:"#9ca3af",fontSize:13,marginBottom:14}}>¿No es lo que buscabas?</p>
+            <button onClick={restart} style={{background:"#0f172a",color:"white",border:"none",borderRadius:10,padding:"12px 32px",fontSize:14,fontWeight:600,fontFamily:"inherit",cursor:"pointer"}}>
+              ↩ Volver a empezar con otras respuestas
+            </button>
+          </div>
+        </div>}
+
+        {step===6&&<div key={`consult-${animKey}`} className="fade-up">
+          {/* Warm top banner */}
+          <div style={{background:"linear-gradient(135deg,#1c3a2b 0%,#2d5c42 100%)",borderRadius:16,padding:"36px 32px",marginBottom:32,textAlign:"center"}}>
+            <div style={{fontSize:48,marginBottom:16}}>🌿</div>
+            <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:24,fontWeight:600,color:"white",lineHeight:1.35,marginBottom:10}}>
+              No te preocupes — para eso están los consultores.
+            </h2>
+            <p style={{color:"#86efac",fontSize:14,lineHeight:1.7,maxWidth:480,margin:"0 auto"}}>
+              Te quedaste atascado/a en <strong style={{color:"white"}}>{stuckLabels[answers.stuckAt]||"una de las preguntas"}</strong>. Un consultor del KIN puede ayudarte a pensar en tu proyecto y orientarte hacia los métodos y recursos adecuados.
+            </p>
+          </div>
+
+          {/* What to expect */}
+          <div style={{background:"white",border:"1px solid #e5e0d6",borderRadius:12,padding:"24px 28px",marginBottom:20}}>
+            <div style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#c47d1e",letterSpacing:"0.1em",marginBottom:16}}>QUÉ PUEDES ESPERAR</div>
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              {[
+                {icon:"💬",title:"Consulta de 30 minutos",desc:"Una conversación enfocada sobre los objetivos, el contexto y los puntos en los que estás atascado/a"},
+                {icon:"🗺️",title:"Mapa de recursos personalizado",desc:"Tu consultor identificará los métodos y recursos CTSA más relevantes para tu situación específica"},
+                {icon:"🔁",title:"Apoyo de seguimiento",desc:"Después de la sesión recibirás una lista curada que podrás traer de vuelta a esta herramienta"},
+              ].map(item=>(
+                <div key={item.title} style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+                  <span style={{fontSize:22,flexShrink:0}}>{item.icon}</span>
+                  <div>
+                    <div style={{fontWeight:600,fontSize:14,color:"#1a1a1a",marginBottom:3}}>{item.title}</div>
+                    <div style={{fontSize:13,color:"#6b7280",lineHeight:1.5}}>{item.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* What you told us — pass answers forward */}
+          {summaryParts.length>0&&<div style={{background:"#f8fafc",border:"1px solid #e5e0d6",borderRadius:10,padding:"16px 20px",marginBottom:24}}>
+            <div style={{fontFamily:"'DM Mono',monospace",fontSize:10,color:"#94a3b8",letterSpacing:"0.1em",marginBottom:10}}>LO QUE NOS DIJISTE</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+              {summaryParts.map((p,i)=>(
+                <span key={i} style={{background:"#1e293b",color:"#e2e8f0",borderRadius:20,padding:"4px 12px",fontSize:12,fontWeight:500}}>{p}</span>
+              ))}
+              <span style={{background:"#fef9c3",color:"#a16207",borderRadius:20,padding:"4px 12px",fontSize:12,fontWeight:500}}>
+                Sin certeza: {stuckLabels[answers.stuckAt]||"necesidad específica"}
+              </span>
+            </div>
+            <p style={{fontSize:12,color:"#9ca3af",marginTop:10,lineHeight:1.5}}>Esto se compartirá con tu consultor para que no tengas que empezar desde cero.</p>
+          </div>}
+
+          {/* CTA */}
+          <a href="mailto:kin-consult@example.org?subject=Solicitud%20de%20Consulta%20en%20M%C3%A9todos%20de%20Investigaci%C3%B3n&body=Me%20qued%C3%A9%20atascado%2Fa%20en%3A%20"
+            style={{display:"block",background:"#1c3a2b",color:"white",borderRadius:12,padding:"18px 28px",textAlign:"center",textDecoration:"none",marginBottom:14,transition:"opacity 0.15s"}}>
+            <div style={{fontWeight:700,fontSize:16,marginBottom:4}}>📅 Reservar una Consulta</div>
+            <div style={{fontSize:13,opacity:0.75}}>Enviar una solicitud al equipo de métodos de investigación KIN</div>
+          </a>
+
+          <div style={{textAlign:"center",paddingTop:8}}>
+            <p style={{color:"#9ca3af",fontSize:13,marginBottom:12}}>O intenta de nuevo con otras respuestas</p>
+            <button onClick={restart} style={{background:"transparent",border:"1.5px solid #d1d5db",borderRadius:10,padding:"10px 28px",fontSize:13,fontWeight:500,color:"#6b7280",fontFamily:"inherit",cursor:"pointer"}}>
+              ↩ Volver al inicio
+            </button>
+          </div>
+        </div>}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
